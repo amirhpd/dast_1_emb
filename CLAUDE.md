@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Firmware for the 6-DOF DAST-1 arm. The host-side ROS 2 project is `../dast_1` (https://github.com/amirhpd/dast_1).
+
+- **Board:** Arduino UNO Q, MCU side only (STM32U585, `arduino:zephyr` core). The Linux side (MPU) is used only for flashing.
+- **Toolchain:** an `arduino-cli` sketch. The repo root is the sketch folder, so `dast_1_emb.ino` must keep the folder's name.
+- **Multiple files:** Arduino compiles everything under `src/` recursively. The `.ino` includes those files as `"src/..."`.
+- **No PlatformIO:** there is no official UNO Q support.
+
+README.md has the wiring table, protocol table and calibration steps. Keep it in sync with `src/config.h`.
+
+## Commands
+
+```bash
+arduino-cli compile .              # board (FQBN arduino:zephyr:unoq:wait_linux_boot=no) comes from sketch.yaml
+arduino-cli upload -p <port> .     # port from `arduino-cli board list`; flashes via the MPU (adb + OpenOCD)
+make -C tests                      # host unit tests of src/core (g++, no dependencies)
+picocom -b 115200 /dev/ttyACM0     # host serial link (USB-UART adapter on D0/D1), not the UNO Q USB-C
+```
+
+Dependencies: `arduino-cli core install arduino:zephyr` and `arduino-cli lib install Servo AccelStepper`.
+
+## Architecture
+
+- **`src/core/`:** pure C++ with no Arduino headers, so `tests/` can build it with g++ on the PC. Put protocol and math logic here, with tests.
+  - `protocol.*`: `LineAssembler`, `parseCommand`, and the formatters.
+  - `joint_math.*`: degrees ↔ servo µs, steps and AS5600 raw.
+- **`src/config.h`:** the single place for pins, per-joint servo calibration (`SERVO_CAL`), stepper constants, and encoder zeros and directions.
+- **Hardware wrappers:**
+  - `encoders.*`: AS5600 behind a TCA9548A. Mux channel i is joint_(i+1).
+  - `servo_joints.*`: joints 2–6, speed-limited ramp in 10 ms ticks.
+  - `stepper_joint.*`: joint_1, AccelStepper DRIVER mode.
+- **`dast_1_emb.ino`:**
+  - `setup()`: seeds the start pose from the encoders, but only when `ENCODERS_CALIBRATED` is true. Then it ramps slowly to home (all 0°).
+  - `loop()`: non-blocking. It must keep calling `stepper.run()` often, so no blocking I2C or delays during motion. Encoders are read only at boot and on `E`.
+
+### Contract with dast_1 (`src/controller/src/hw_interface.cpp` there)
+
+- **Command:** the host sends 6 comma-separated integer degrees (joint_1…6, each −90…90) with **no terminator**. A message ends after `MSG_IDLE_MS` of silence or at `\n`.
+- **Reply:** the firmware sends `F<6 values>` once the move is finished. The host uses those values as joint state.
+- **Other lines:** lines not starting with `F` (`#`, `E`, `R`) are ignored by the host.
+- **Home:** the host assumes all joints are at 0° on activation.
+- **Changing the contract:** change both repos together.
+
+## Notes
+
+- **Hardware status:** nothing is built yet, so pins and calibration values are first guesses.
+- **`HOST_SERIAL` (`Serial1`):** in the core's variant overlay (`~/.arduino15/packages/arduino/hardware/zephyr/<ver>/variants/arduino_uno_q_stm32u585xx/`), `Serial1` is `usart1` = D0/D1. Plain `Serial` is the Linux router link, not the PC. `usart1` is also the Zephyr console, so boot messages show up on the host line; the host ignores lines not starting with `F`.
+- **Servo library on Zephyr:** it makes pulses in software from a 4 µs timer interrupt (not hardware PWM), and `writeMicroseconds()` does not clamp. `degToServoUs()` does the clamping.
+- **`wait_linux_boot=no`** in `sketch.yaml` starts the sketch without waiting for Linux to boot.
+- **`todo_6dof.md`:** an older plan for the Nano 33 BLE. This rewrite supersedes it.

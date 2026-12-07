@@ -1,0 +1,5 @@
+# arduino-cli sketch project file: `arduino-cli compile .` picks the board from here.
+# wait_linux_boot=no: start the sketch right away instead of waiting for the UNO Q's Linux side
+# to finish booting (the robot only uses the MCU).
+# Once the toolchain works, pin versions with a profile (see README, "Pin versions").
+default_fqbn: arduino:zephyr:unoq:wait_linux_boot=no
