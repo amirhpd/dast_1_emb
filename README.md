@@ -34,7 +34,8 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 | SDA / SCL (D20 / D21) | TCA9548A SDA / SCL (100 kHz; add 4.7 kΩ pull-ups if the breakout has none) |
 | D8 | TCA9548A RESET (optional; set `TCA_RESET_PIN = -1` if not wired) |
 | TCA9548A channel 0…5 | AS5600 of joint_1…joint_6 |
-| free | D12, D13, A0–A3 (A4/A5 are a second I2C bus) |
+| A2 | Bring-up only: potentiometer wiper (see below) |
+| free | D12, D13, A0, A1, A3 (A4/A5 are a second I2C bus) |
 
 **TMC2209 (standalone mode, no UART):**
 - MS1 = MS2 = 3.3 V → 1/16 microstepping.
@@ -56,15 +57,9 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 
 The UNO Q's USB-C is wired to the Linux side (MPU). Flashing the MCU goes through it: `arduino-cli upload` runs OpenOCD on the board via adb. Linux is used only for flashing; the robot's serial link does not go through it.
 
-One-time setup:
+Every sketch has a `sketch.yaml` with a default profile. The profile pins the board options (`wait_linux_boot=no`: start without waiting for Linux to boot), the core and library versions, and the shared local library `libraries/dast`. On the first build, arduino-cli downloads the pinned versions by itself. To change a version, edit the main `sketch.yaml` and the ones in `bringup/` together.
 
-```bash
-arduino-cli core update-index
-arduino-cli core install arduino:zephyr
-arduino-cli lib install Servo AccelStepper
-```
-
-Build and upload (run in the repo root; the board is set in `sketch.yaml`):
+Build and upload the main firmware (in the repo root):
 
 ```bash
 arduino-cli compile .
@@ -72,20 +67,16 @@ arduino-cli board list                 # find the UNO Q port
 arduino-cli upload -p <port> .
 ```
 
-If the upload fails, try a different core version (`arduino-cli core install arduino:zephyr@<version>`). You can also try static linking: `-b arduino:zephyr:unoq:link_mode=static,wait_linux_boot=no`. `sketch.yaml` already sets `wait_linux_boot=no`, so the sketch starts without waiting for Linux to boot.
+If the upload fails, try another `arduino:zephyr` version in the profiles. You can also try static linking: `link_mode=static` in the profile's `fqbn`.
 
-**Pin versions:** once a combination works, record it in `sketch.yaml` as a profile, then build with `--profile unoq`:
+### Project layout
 
-```yaml
-profiles:
-  unoq:
-    fqbn: arduino:zephyr:unoq
-    platforms:
-      - platform: arduino:zephyr (<version from `arduino-cli core list`>)
-    libraries:
-      - Servo (<version from `arduino-cli lib list`>)
-      - AccelStepper (<version>)
-```
+| Path | What |
+|---|---|
+| `dast_1_emb.ino` | Main firmware (ROS serial protocol, all six joints) |
+| `libraries/dast/src/dast/` | Shared code: `config.h` (pins, calibration), `core/` (protocol, joint math), hardware wrappers |
+| `bringup/<part>/<part>.ino` | Bring-up tests, one part of the arm at a time, using the same shared code and wiring |
+| `tests/` | Host unit tests of `core/` |
 
 Unit tests of the pure logic (protocol, joint math) run on the PC:
 
@@ -111,9 +102,26 @@ At boot every joint moves slowly to 0° (the home pose ROS assumes).
 
 Test by hand: `picocom -b 115200 /dev/ttyACM0` (use the adapter's port).
 
+## Bring-up tests
+
+Use these to test each part while the arm is being built. Each one uses the final wiring. A potentiometer gives the target angle instead of ROS: outer legs to 3.3 V and GND, middle leg (wiper) to **A2**. Full knob travel is −90…+90°.
+
+| Sketch | Tests |
+|---|---|
+| `bringup/base` | joint_1: NEMA17 + TMC2209 and its AS5600 (mux channel 0) |
+
+```bash
+cd bringup/base
+arduino-cli compile .
+arduino-cli upload -p <port> .
+picocom -b 115200 /dev/ttyACM0
+```
+
+After power-on the motor holds still. Turn the knob to the angle the sketch prints (0° until the encoders are calibrated), and the base then follows the knob. It prints `knob`, `target`, `stepper` (counted steps) and `enc` / `raw` (encoder) about four times per second. Printing and encoder reads pause the stepper briefly, so a little stutter is expected.
+
 ## Calibration
 
-All values are in `src/config.h`.
+All values are in `libraries/dast/src/dast/config.h`.
 
 1. **Servos:** for each joint, check that `0,0,0,0,0,0` puts it at its mechanical zero. Then adjust:
    - `zero_offset_deg` if the zero is off;

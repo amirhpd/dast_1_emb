@@ -2,16 +2,18 @@
 //
 // joint_1: NEMA17 + TMC2209.  joint_2..6: RC servos.  AS5600 encoders on every joint via a
 // TCA9548A. The ROS host (dast_1 hw_interface) sends 6 integer degrees; the protocol is in
-// src/core/protocol.h, pins and calibration in src/config.h.
+// libraries/dast/src/dast/core/protocol.h, pins and calibration in
+// libraries/dast/src/dast/config.h.
 
 #include <Arduino.h>
 
-#include "src/config.h"
-#include "src/core/joint_math.h"
-#include "src/core/protocol.h"
-#include "src/encoders.h"
-#include "src/servo_joints.h"
-#include "src/stepper_joint.h"
+#include <dast.h>  // local library in libraries/dast (see sketch.yaml)
+#include <dast/config.h>
+#include <dast/core/joint_math.h>
+#include <dast/core/protocol.h>
+#include <dast/encoders.h>
+#include <dast/servo_joints.h>
+#include <dast/stepper_joint.h>
 
 static Encoders encoders;
 static ServoJoints servos;

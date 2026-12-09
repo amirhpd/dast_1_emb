@@ -4,6 +4,8 @@
 #include <AccelStepper.h>
 #include <Arduino.h>
 
+#include "config.h"
+
 class StepperJoint {
  public:
   StepperJoint();
@@ -18,6 +20,9 @@ class StepperJoint {
   void run() { stepper_.run(); }
 
   bool atTarget() { return stepper_.distanceToGo() == 0; }
+
+  // Where the stepper believes the joint is (counted steps, not measured).
+  float currentDeg() { return dast::stepsToDeg(stepper_.currentPosition(), cfg::STEPS_PER_DEG); }
 
  private:
   AccelStepper stepper_;

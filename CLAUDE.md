@@ -8,28 +8,32 @@ Firmware for the 6-DOF DAST-1 arm. The host-side ROS 2 project is `../dast_1` (h
 
 - **Board:** Arduino UNO Q, MCU side only (STM32U585, `arduino:zephyr` core). The Linux side (MPU) is used only for flashing.
 - **Toolchain:** an `arduino-cli` sketch. The repo root is the sketch folder, so `dast_1_emb.ino` must keep the folder's name.
-- **Multiple files:** Arduino compiles everything under `src/` recursively. The `.ino` includes those files as `"src/..."`.
+- **Shared code:** all firmware code except the sketches lives in the local Arduino library `libraries/dast/src/dast/`. Sketches include `<dast.h>` first (that is how arduino-cli finds the library), then `<dast/...>`.
+- **Sketches:** the main firmware `dast_1_emb.ino`, and bring-up tests in `bringup/<part>/<part>.ino` (one part at a time, final wiring, potentiometer on A2 instead of serial commands).
+- **`sketch.yaml` (one per sketch):** a default profile pins the FQBN, core and library versions and adds `libraries/dast` via `dir:`. The core needs `Arduino_RouterBridge` and its dependencies listed, even unused. Keep all `sketch.yaml` files in sync.
 - **No PlatformIO:** there is no official UNO Q support.
 
-README.md has the wiring table, protocol table and calibration steps. Keep it in sync with `src/config.h`.
+README.md has the wiring table, protocol table and calibration steps. Keep it in sync with `libraries/dast/src/dast/config.h`.
 
 ## Commands
 
 ```bash
-arduino-cli compile .              # board (FQBN arduino:zephyr:unoq:wait_linux_boot=no) comes from sketch.yaml
+arduino-cli compile .              # in the repo root or a bringup/<part> folder; uses the sketch.yaml profile
 arduino-cli upload -p <port> .     # port from `arduino-cli board list`; flashes via the MPU (adb + OpenOCD)
-make -C tests                      # host unit tests of src/core (g++, no dependencies)
+make -C tests                      # host unit tests of libraries/dast/src/dast/core (g++, no dependencies)
 picocom -b 115200 /dev/ttyACM0     # host serial link (USB-UART adapter on D0/D1), not the UNO Q USB-C
 ```
 
-Dependencies: `arduino-cli core install arduino:zephyr` and `arduino-cli lib install Servo AccelStepper`.
+The first build downloads the pinned core and libraries.
 
 ## Architecture
 
-- **`src/core/`:** pure C++ with no Arduino headers, so `tests/` can build it with g++ on the PC. Put protocol and math logic here, with tests.
+Paths below are in `libraries/dast/src/dast/`.
+
+- **`core/`:** pure C++ with no Arduino headers, so `tests/` can build it with g++ on the PC. Put protocol and math logic here, with tests.
   - `protocol.*`: `LineAssembler`, `parseCommand`, and the formatters.
   - `joint_math.*`: degrees ↔ servo µs, steps and AS5600 raw.
-- **`src/config.h`:** the single place for pins, per-joint servo calibration (`SERVO_CAL`), stepper constants, and encoder zeros and directions.
+- **`config.h`:** the single place for pins, per-joint servo calibration (`SERVO_CAL`), stepper constants, and encoder zeros and directions.
 - **Hardware wrappers:**
   - `encoders.*`: AS5600 behind a TCA9548A. Mux channel i is joint_(i+1).
   - `servo_joints.*`: joints 2–6, speed-limited ramp in 10 ms ticks.

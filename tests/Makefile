@@ -1,7 +1,7 @@
-# Host-side unit tests for the pure logic in src/core. Usage: make -C tests
+# Host-side unit tests for the pure logic in libraries/dast/src/dast/core. Usage: make -C tests
 CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -Werror -O1
-CORE     := ../src/core
+CORE     := ../libraries/dast/src/dast/core
 SRCS     := test_core.cpp $(CORE)/protocol.cpp $(CORE)/joint_math.cpp
 
 .PHONY: test clean

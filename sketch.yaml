@@ -1,5 +1,21 @@
-# arduino-cli sketch project file: `arduino-cli compile .` picks the board from here.
+# arduino-cli sketch project file. `arduino-cli compile .` uses the default profile below:
+# pinned core and library versions, plus the shared local library in libraries/dast.
 # wait_linux_boot=no: start the sketch right away instead of waiting for the UNO Q's Linux side
 # to finish booting (the robot only uses the MCU).
-# Once the toolchain works, pin versions with a profile (see README, "Pin versions").
-default_fqbn: arduino:zephyr:unoq:wait_linux_boot=no
+profiles:
+  unoq:
+    fqbn: arduino:zephyr:unoq:wait_linux_boot=no
+    platforms:
+      - platform: arduino:zephyr (1.1.0)
+    libraries:
+      - Servo (1.3.0)
+      - AccelStepper (1.64.0)
+      - dir: libraries/dast
+      # required by the arduino:zephyr core on the UNO Q (it provides 'Serial'), even if unused
+      - Arduino_RouterBridge (0.4.4)
+      - Arduino_RPClite (0.3.1)
+      - MsgPack (0.4.2)
+      - DebugLog (0.8.4)
+      - ArxContainer (0.7.0)
+      - ArxTypeTraits (0.3.2)
+default_profile: unoq

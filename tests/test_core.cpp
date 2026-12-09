@@ -1,10 +1,10 @@
-// Host-side tests for src/core (pure C++). Run: make -C tests
+// Host-side tests for libraries/dast/src/dast/core (pure C++). Run: make -C tests
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "../src/core/joint_math.h"
-#include "../src/core/protocol.h"
+#include "../libraries/dast/src/dast/core/joint_math.h"
+#include "../libraries/dast/src/dast/core/protocol.h"
 
 using namespace dast;
 
