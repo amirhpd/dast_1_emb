@@ -2,6 +2,8 @@
 
 All the wiring for the joint_1 test: NEMA17 + TMC2209, its AS5600 encoder, and a potentiometer for the target angle. It matches the final board, plus the potentiometer on A2. Do the wiring with the 12 V supply switched off.
 
+![Wiring diagram](wiring.svg)
+
 ## Parts
 
 - UNO Q

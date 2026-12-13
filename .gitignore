@@ -6,3 +6,4 @@ tests/build/
 .vscode/launch.json
 .vscode/ipch
 .idea
+__pycache__/
