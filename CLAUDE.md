@@ -39,7 +39,7 @@ Paths below are in `libraries/dast/src/dast/`.
   - `servo_joints.*`: joints 2–6, speed-limited ramp in 10 ms ticks.
   - `stepper_joint.*`: joint_1, AccelStepper DRIVER mode.
 - **`dast_1_emb.ino`:**
-  - `setup()`: seeds the start pose from the encoders, but only when `ENCODERS_CALIBRATED` is true. Then it ramps slowly to home (all 0°).
+  - `setup()`: enables the stepper first and waits `STEPPER_SETTLE_MS` (the rotor snaps a few degrees when energised), then seeds the start pose from the encoders, per joint, only where `ENC_CALIBRATED[j]` is true (others start at 0°). Then it ramps slowly to home (all 0°).
   - `loop()`: non-blocking. It must keep calling `stepper.run()` often, so no blocking I2C or delays during motion. Encoders are read only at boot and on `E`.
 
 ### Contract with dast_1 (`src/controller/src/hw_interface.cpp` there)

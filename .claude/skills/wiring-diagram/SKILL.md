@@ -12,7 +12,8 @@ script, never edited by hand.
 ## Files
 
 - `scripts/svgkit.py`: drawing helpers. `begin(w, h)`, `box`, `pin`, `line`, `dot`, `text`,
-  `v33` (orange 3V3 flag), `gnd` (ground symbol), `resistor_v`, `save(path)`, plus the colour
+  `v33` (orange 3V3 flag), `gnd` (ground symbol), `resistor_v`, `cable` (a wire in its real
+  insulation colour, e.g. motor leads), `save(path)`, plus the colour
   constants (`SIG`, `I2C`, `P12`, `GND`, `P33`, `COIL_A`, `COIL_B`, `MUTED`, …).
 - `scripts/diagrams/<part>.py`: one layout per bring-up test, with absolute coordinates.
   `base.py` is the reference: copy it for a new part.
@@ -43,8 +44,9 @@ script, never edited by hand.
   wires running between aligned pins.
 - **Power:** draw 12 V (and other high-voltage rails) as real wires to the supply box. For
   3.3 V and ground, use the `v33` / `gnd` stubs instead of long wires; the legend explains them.
-- **Colours:** blue = signal, teal = I2C, red = 12 V, black = ground, orange = 3.3 V,
-  green/purple = motor coils.
+- **Colours:** blue = signal, teal = I2C, red = 12 V, black = ground, orange = 3.3 V.
+  Wires with a known insulation colour (motor leads) use `cable()` in that colour, labelled with
+  the colour name; the white core line keeps them apart from the colour-coded wires.
 - **Notes:** small grey italic text for things like "leave unconnected", pull-ups and the magnet
   gap. The legend box at the bottom has the safety steps from `WIRING.md`.
 - **Spacing:** leave at least about 40 px between parallel wires, and about 150 px between

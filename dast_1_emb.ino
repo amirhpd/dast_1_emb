@@ -88,7 +88,6 @@ static void goHome(const float start_deg[cfg::NUM_JOINTS]) {
   const float servo_home[cfg::NUM_SERVOS] = {};
   for (int i = 0; i < cfg::NUM_SERVOS; i++) servo_start[i] = start_deg[i + 1];
 
-  stepper.begin(start_deg[0]);
   servos.begin(servo_start);
 
   stepper.setSpeed(cfg::STEPPER_BOOT_DEG_PER_S);
@@ -114,24 +113,31 @@ void setup() {
 
   if (!encoders.begin()) sendLine("# warning: TCA9548A not responding");
 
+  // Enable the stepper first: its rotor snaps a few degrees when energised. Measure after that.
+  stepper.begin();
+  delay(cfg::STEPPER_SETTLE_MS);
+
   // Start pose: where the encoders say the joints are, so nothing jumps.
-  // Joints without a usable encoder, or all joints while uncalibrated, are assumed at 0 deg.
+  // Joints that are not calibrated, or whose encoder cannot be read, are assumed at 0 deg.
   float start_deg[cfg::NUM_JOINTS] = {};
-  if (cfg::ENCODERS_CALIBRATED) {
-    uint16_t raw[cfg::NUM_JOINTS];
-    bool ok[cfg::NUM_JOINTS];
-    readJointAngles(start_deg, raw, ok);
-    for (int j = 0; j < cfg::NUM_JOINTS; j++) {
-      if (!ok[j]) {
-        char line[48];
-        snprintf(line, sizeof(line), "# warning: encoder joint_%d not usable", j + 1);
-        sendLine(line);
-      }
-      start_deg[j] = dast::clampf(start_deg[j], cfg::JOINT_MIN_DEG, cfg::JOINT_MAX_DEG);
+  uint16_t raw[cfg::NUM_JOINTS];
+  bool ok[cfg::NUM_JOINTS];
+  readJointAngles(start_deg, raw, ok);
+  for (int j = 0; j < cfg::NUM_JOINTS; j++) {
+    char line[64];
+    if (!cfg::ENC_CALIBRATED[j]) {
+      snprintf(line, sizeof(line), "# joint_%d encoder not calibrated: assuming 0 deg", j + 1);
+      sendLine(line);
+      start_deg[j] = 0.0f;
+    } else if (!ok[j]) {
+      snprintf(line, sizeof(line), "# warning: encoder joint_%d not usable: assuming 0 deg", j + 1);
+      sendLine(line);
+      start_deg[j] = 0.0f;
     }
-  } else {
-    sendLine("# encoders not calibrated: assuming the arm is at home");
+    // Servos cannot be outside their limits; the stepper keeps its true angle and is homed below.
+    if (j > 0) start_deg[j] = dast::clampf(start_deg[j], cfg::JOINT_MIN_DEG, cfg::JOINT_MAX_DEG);
   }
+  stepper.setCurrentDeg(start_deg[0]);
 
   goHome(start_deg);
   sendLine("# ready");

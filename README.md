@@ -47,7 +47,7 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 **Power:**
 - 12 V rail: both DS51150 and the TMC2209's VM.
 - 6 V rail: the DS3240 and both MG996R.
-- UNO Q: USB-C or VIN (7–24 V).
+- UNO Q: VIN (7–24 V) from the 12 V rail. USB-C is only for uploading; it is diode-OR'd with VIN on the board, so both may be connected at once.
 - AS5600s and TCA9548A: 3.3 V from the UNO Q.
 - **Connect all grounds together.** Never power servos from the UNO Q.
 
@@ -128,13 +128,13 @@ All values are in `libraries/dast/src/dast/config.h`.
    - `dir` if the joint turns the wrong way;
    - `min_us` / `max_us` from the servo's datasheet.
 2. **Stepper:** flip `STEPPER_DIR_INVERT` if joint_1 turns the wrong way.
-3. **Encoders:**
-   1. Put the arm in the home pose.
-   2. Send `E`, then copy the `R` values into `ENC_ZERO_RAW`.
-   3. Move each joint in the positive direction and send `E` again. If the angle went negative, set that joint's `ENC_DIR` to `-1`.
-   4. Set `ENCODERS_CALIBRATED = true`.
+3. **Encoders** (one joint at a time; joint_1 can use `bringup/base`, which prints `raw=`):
+   1. **Direction:** move the joint in its positive direction (the direction RViz turns when you increase the joint value in `ros2 launch description display.launch.py`). If the encoder angle goes down, set that joint's `ENC_DIR` to `-1`. joint_1 is already measured: `-1`.
+   2. **Zero:** with 12 V **off** (board on USB-C, so the motor turns freely by hand), put the joint in the pose RViz shows for joint value 0. Read the raw value (`raw=` in a bring-up sketch, or the `R` line after sending `E` to the main firmware), and write it into that joint's `ENC_ZERO_RAW`.
+   3. Set that joint's `ENC_CALIBRATED` to `true` and upload again.
+   4. **Check:** at rest, the encoder angle (`enc=`) should now match the joint angle (`stepper=` for joint_1, or the commanded angle) within about 1°, and RViz shows the same pose at that value.
 
-   Until step 4, the firmware assumes the arm is at home at power-on. **Place it there by hand before switching on**, otherwise the servos jump.
+   A joint that is not calibrated is assumed to be at 0° at power-on. **Place it there by hand before switching on**, otherwise it moves from a wrong start.
 
 ## License
 This project is licensed under the GPLv3 License.

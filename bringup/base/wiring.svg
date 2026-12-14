@@ -38,7 +38,9 @@
 <rect x="480" y="120" width="240" height="610" rx="10" fill="#ecfeff" stroke="#334155" stroke-width="2"/>
 <text x="600.0" y="146" font-size="17" text-anchor="middle" fill="#0f172a" font-weight="bold" font-style="normal">Arduino UNO Q</text>
 <text x="600.0" y="164" font-size="12" text-anchor="middle" fill="#475569" font-weight="normal" font-style="normal">MCU side</text>
-<text x="600" y="108" font-size="12" text-anchor="middle" fill="#475569" font-weight="normal" font-style="normal">USB-C → PC (power + upload)</text>
+<text x="600" y="108" font-size="12" text-anchor="middle" fill="#475569" font-weight="normal" font-style="normal">USB-C → PC: only for upload</text>
+<rect x="715" y="160" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="708" y="169.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">VIN</text>
 <rect x="475" y="185" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
 <text x="492" y="194.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">D0 (RX)</text>
 <rect x="475" y="225" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
@@ -79,24 +81,28 @@
 <text x="932" y="234.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">DIR</text>
 <rect x="915" y="265" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
 <text x="932" y="274.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">EN</text>
-<rect x="915" y="315" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="932" y="324.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">MS1</text>
-<rect x="915" y="355" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="932" y="364.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">MS2</text>
-<rect x="915" y="395" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="932" y="404.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">PDN/UART</text>
-<rect x="915" y="435" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="932" y="444.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">VIO</text>
-<rect x="915" y="475" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="932" y="484.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">GND</text>
+<rect x="915" y="300" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="309.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">MS1</text>
+<rect x="915" y="330" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="339.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">MS2</text>
+<rect x="915" y="360" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="369.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">PDN</text>
+<rect x="915" y="390" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="399.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">UART</text>
+<rect x="915" y="420" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="429.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">CLK</text>
+<rect x="915" y="450" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="459.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">VIO</text>
+<rect x="915" y="480" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="932" y="489.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">GND</text>
 <rect x="1155" y="185" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
 <text x="1148" y="194.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">VM</text>
 <rect x="1155" y="225" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
 <text x="1148" y="234.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">GND</text>
-<rect x="1155" y="295" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1148" y="304.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">1A</text>
-<rect x="1155" y="335" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1148" y="344.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">1B</text>
+<rect x="1155" y="307" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1148" y="316.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">1A</text>
+<rect x="1155" y="340" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1148" y="349.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">1B</text>
 <rect x="1155" y="395" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
 <text x="1148" y="404.5" font-size="13" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">2A</text>
 <rect x="1155" y="435" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
@@ -112,24 +118,32 @@
 <text x="790" y="366.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
 <text x="778" y="306" font-size="12" text-anchor="end" fill="#0f172a" font-weight="bold" font-style="normal">10 kΩ</text>
 <text x="778" y="321" font-size="11" text-anchor="end" fill="#475569" font-weight="normal" font-style="normal">pull-up</text>
-<polyline points="920,320 892,320" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="854" y="310" width="34" height="20" rx="4" fill="#ea580c"/>
-<text x="871" y="324.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
-<polyline points="920,360 892,360" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="854" y="350" width="34" height="20" rx="4" fill="#ea580c"/>
-<text x="871" y="364.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
-<polyline points="920,400 892,400" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="890" y1="390" x2="890" y2="410" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="885" y1="393.5" x2="885" y2="406.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="880" y1="397" x2="880" y2="403" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<polyline points="920,440 892,440" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="854" y="430" width="34" height="20" rx="4" fill="#ea580c"/>
-<text x="871" y="444.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
-<polyline points="920,480 892,480" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<line x1="890" y1="470" x2="890" y2="490" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="885" y1="473.5" x2="885" y2="486.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<line x1="880" y1="477" x2="880" y2="483" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-<text x="1040" y="500" font-size="11" text-anchor="middle" fill="#475569" font-weight="normal" font-style="italic">MS1 + MS2 high = 1/16 step</text>
+<polyline points="920,305 892,305" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="854" y="295" width="34" height="20" rx="4" fill="#ea580c"/>
+<text x="871" y="309.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
+<polyline points="920,335 892,335" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="854" y="325" width="34" height="20" rx="4" fill="#ea580c"/>
+<text x="871" y="339.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
+<polyline points="920,365 892,365" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="890" y1="355" x2="890" y2="375" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="885" y1="358.5" x2="885" y2="371.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="880" y1="362" x2="880" y2="368" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="920,395 892,395" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="890" y1="385" x2="890" y2="405" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="885" y1="388.5" x2="885" y2="401.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="880" y1="392" x2="880" y2="398" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="920,425 892,425" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="890" y1="415" x2="890" y2="435" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="885" y1="418.5" x2="885" y2="431.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="880" y1="422" x2="880" y2="428" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<polyline points="920,455 892,455" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="854" y="445" width="34" height="20" rx="4" fill="#ea580c"/>
+<text x="871" y="459.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
+<polyline points="920,485 892,485" fill="none" stroke="#111827" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="890" y1="475" x2="890" y2="495" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="885" y1="478.5" x2="885" y2="491.5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="880" y1="482" x2="880" y2="488" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+<text x="1150" y="500" font-size="11" text-anchor="end" fill="#475569" font-weight="normal" font-style="italic">MS1 + MS2 high = 1/16 step</text>
 <rect x="1170" y="18" width="230" height="62" rx="10" fill="#fef2f2" stroke="#334155" stroke-width="2"/>
 <text x="1285.0" y="44" font-size="17" text-anchor="middle" fill="#0f172a" font-weight="bold" font-style="normal">12 V supply</text>
 <rect x="1222" y="75" width="16" height="10" fill="#fff" stroke="#334155"/>
@@ -137,6 +151,9 @@
 <text x="1230" y="70" font-size="16" text-anchor="middle" fill="#dc2626" font-weight="bold" font-style="normal">+</text>
 <text x="1330" y="70" font-size="16" text-anchor="middle" fill="#111827" font-weight="bold" font-style="normal">−</text>
 <polyline points="1160,190 1230,190 1230,85" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="720,165 880,165 880,95 1230,95" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1230" cy="95" r="4.5" fill="#dc2626"/>
+<text x="1050" y="88" font-size="11" text-anchor="middle" fill="#dc2626" font-weight="normal" font-style="italic">12 V also powers the UNO Q (VIN 7–24 V)</text>
 <polyline points="1160,230 1330,230 1330,85" fill="none" stroke="#111827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1195" cy="190" r="4.5" fill="#dc2626"/>
 <circle cx="1195" cy="230" r="4.5" fill="#111827"/>
@@ -151,20 +168,24 @@
 <rect x="1280" y="250" width="170" height="230" rx="10" fill="#f0fdf4" stroke="#334155" stroke-width="2"/>
 <text x="1365.0" y="276" font-size="17" text-anchor="middle" fill="#0f172a" font-weight="bold" font-style="normal">NEMA17</text>
 <text x="1365.0" y="294" font-size="12" text-anchor="middle" fill="#475569" font-weight="normal" font-style="normal">joint_1 motor</text>
-<rect x="1275" y="295" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1292" y="304.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">A</text>
-<rect x="1275" y="335" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1292" y="344.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">A</text>
+<rect x="1275" y="307" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1292" y="316.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">green</text>
+<polyline points="1160,312 1280,312" fill="none" stroke="#16a34a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1160,312 1280,312" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1275" y="340" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1292" y="349.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">black</text>
+<polyline points="1160,345 1280,345" fill="none" stroke="#111827" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1160,345 1280,345" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1275" y="395" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1292" y="404.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">B</text>
+<text x="1292" y="404.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">blue</text>
+<polyline points="1160,400 1280,400" fill="none" stroke="#2563eb" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1160,400 1280,400" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1275" y="435" width="10" height="10" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-<text x="1292" y="444.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">B</text>
-<polyline points="1160,300 1280,300" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1160,340 1280,340" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1160,400 1280,400" fill="none" stroke="#9333ea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1160,440 1280,440" fill="none" stroke="#9333ea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1380" y="325" font-size="13" text-anchor="middle" fill="#16a34a" font-weight="bold" font-style="normal">coil A</text>
-<text x="1380" y="425" font-size="13" text-anchor="middle" fill="#9333ea" font-weight="bold" font-style="normal">coil B</text>
+<text x="1292" y="444.5" font-size="13" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">red</text>
+<polyline points="1160,440 1280,440" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1160,440 1280,440" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1405" y="333" font-size="13" text-anchor="middle" fill="#475569" font-weight="bold" font-style="normal">coil A</text>
+<text x="1405" y="425" font-size="13" text-anchor="middle" fill="#475569" font-weight="bold" font-style="normal">coil B</text>
 <text x="1365" y="462" font-size="10" text-anchor="middle" fill="#475569" font-weight="normal" font-style="normal">(a coil pair reads a few Ω)</text>
 <text x="1220" y="372" font-size="10" text-anchor="middle" fill="#dc2626" font-weight="normal" font-style="normal">never plug or unplug</text>
 <text x="1220" y="384" font-size="10" text-anchor="middle" fill="#dc2626" font-weight="normal" font-style="normal">with 12 V on</text>
@@ -239,10 +260,9 @@
 <text x="382" y="896.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">12 V</text>
 <polyline points="60,918 94,918" fill="none" stroke="#111827" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="102" y="922.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">ground</text>
-<polyline points="200,918 234,918" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="242" y="922.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">motor coil A</text>
-<polyline points="340,918 374,918" fill="none" stroke="#9333ea" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="382" y="922.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">motor coil B</text>
+<polyline points="200,918 234,918" fill="none" stroke="#64748b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,918 234,918" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="242" y="922.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">motor lead (real colour)</text>
 <rect x="500" y="882" width="34" height="20" rx="4" fill="#ea580c"/>
 <text x="517" y="896.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold" font-style="normal">3V3</text>
 <text x="544" y="897" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">= connect to the UNO Q 3.3V pin</text>
@@ -253,6 +273,6 @@
 <text x="544" y="926.5" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">= connect to UNO Q GND (all grounds joined, incl. 12 V −)</text>
 <text x="900" y="866" font-size="15" text-anchor="start" fill="#0f172a" font-weight="bold" font-style="normal">Before power-up</text>
 <text x="900" y="892" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">1. Set TMC2209 VREF with the motor unplugged (see WIRING.md).</text>
-<text x="900" y="914" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">2. Power order: UNO Q USB-C, upload, open picocom, then 12 V.</text>
+<text x="900" y="914" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">2. Upload over USB-C with 12 V off, open picocom, then switch 12 V on.</text>
 <text x="900" y="936" font-size="12" text-anchor="start" fill="#0f172a" font-weight="normal" font-style="normal">3. Turn the knob to the middle (0°): the base then follows it.</text>
 </svg>

@@ -34,6 +34,9 @@ constexpr bool STEPPER_DIR_INVERT = false;  // flip if joint_1 turns the wrong w
 constexpr float STEPPER_MAX_DEG_PER_S = 90.0f;
 constexpr float STEPPER_ACCEL_DEG_PER_S2 = 180.0f;
 constexpr float STEPPER_BOOT_DEG_PER_S = 20.0f;
+// When the driver is enabled, the rotor snaps to the driver's starting phase (a few degrees).
+// Wait this long after enabling before reading the encoder to set the step counter.
+constexpr uint32_t STEPPER_SETTLE_MS = 200;
 
 // ---------------------------------------------------------------- joint_2..6: RC servos
 // The Servo library makes pulses in software (4 us resolution, about 0.5 deg on a 270 deg servo),
@@ -59,13 +62,13 @@ constexpr uint8_t TCA_ADDR = 0x70;  // A0..A2 = GND
 constexpr int TCA_RESET_PIN = 8;    // active LOW; set to -1 if not wired
 constexpr uint32_t I2C_CLOCK_HZ = 100000;
 
-// Set to true only after filling ENC_ZERO_RAW / ENC_DIR (see README, "Calibration").
-// While false, the encoders are NOT used at boot: the stepper assumes joint_1 is at 0 deg and
-// the servos jump straight to 0 deg, so place the arm in the home pose before power-on.
-constexpr bool ENCODERS_CALIBRATED = false;
-// Raw AS5600 reading (0..4095) with the joint at 0 deg, and the sign that makes the encoder
-// angle grow in the same direction as the joint angle.
-static constexpr uint16_t ENC_ZERO_RAW[NUM_JOINTS] = {0, 0, 0, 0, 0, 0};
-static constexpr int8_t ENC_DIR[NUM_JOINTS] = {1, 1, 1, 1, 1, 1};
+// Per joint: set to true only after measuring ENC_ZERO_RAW and ENC_DIR for that joint (see
+// README, "Calibration"). A joint that is not calibrated does not use its encoder at boot: the
+// firmware assumes it is at 0 deg, so place it in the home pose before power-on.
+static constexpr bool ENC_CALIBRATED[NUM_JOINTS] = {true, false, false, false, false, false};
+// Raw AS5600 reading (0..4095) with the joint at 0 deg (the RViz zero pose), and the sign that
+// makes the encoder angle grow in the same direction as the joint angle.
+static constexpr uint16_t ENC_ZERO_RAW[NUM_JOINTS] = {15, 0, 0, 0, 0, 0};
+static constexpr int8_t ENC_DIR[NUM_JOINTS] = {-1, 1, 1, 1, 1, 1};  // joint_1 measured: -1
 
 }  // namespace cfg

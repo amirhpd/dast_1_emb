@@ -10,8 +10,11 @@
 //
 // Output on Serial1 (D0/D1 -> USB-UART, 115200 baud), a few lines per second:
 //   knob=<deg> target=<deg> stepper=<deg> enc=<deg> raw=<0..4095>
-// enc/raw show "--" if the encoder or its magnet cannot be read. Until the encoders are
-// calibrated (config.h), enc is the raw angle in degrees, not the joint angle.
+// enc/raw show "--" if the encoder or its magnet cannot be read. Until joint_1's encoder is
+// calibrated (ENC_ZERO_RAW[0] in config.h), enc is offset from the joint angle.
+//
+// Calibration: with 12 V OFF (board on USB-C, motor free), turn the base by hand to the pose RViz
+// shows for joint_1 = 0, read raw=..., put it in ENC_ZERO_RAW[0], set ENC_CALIBRATED[0] = true.
 //
 // Build and upload from this folder:  arduino-cli compile .  /  arduino-cli upload -p <port> .
 
@@ -56,7 +59,7 @@ static void updateKnob() {
   knob_deg += POT_FILTER * (readKnobDeg() - knob_deg);
 
   if (!armed) {
-    if (fabsf(knob_deg - stepper.currentDeg()) <= ARM_WINDOW_DEG) {
+    if (fabsf(knob_deg - target_deg) <= ARM_WINDOW_DEG) {  // target_deg = clamped start
       armed = true;
       HOST_SERIAL.println("# armed: the base now follows the knob");
     }
@@ -96,21 +99,27 @@ void setup() {
 
   if (!encoders.begin()) HOST_SERIAL.println("# warning: TCA9548A not responding");
 
+  // Enable the driver first: the rotor snaps a few degrees when energised. Measure after that,
+  // so the step counter matches where the base really is.
+  stepper.begin();
+  delay(cfg::STEPPER_SETTLE_MS);
+
   // Start angle: from the encoder once it is calibrated, otherwise assume the base is at 0 deg.
   float start_deg = 0.0f;
   uint16_t raw;
   float enc_deg;
-  if (cfg::ENCODERS_CALIBRATED && readEncoder(raw, enc_deg)) {
-    start_deg = dast::clampf(enc_deg, cfg::JOINT_MIN_DEG, cfg::JOINT_MAX_DEG);
+  if (cfg::ENC_CALIBRATED[ENC_CH] && readEncoder(raw, enc_deg)) {
+    start_deg = enc_deg;
   } else {
     HOST_SERIAL.println("# start angle not measured: assuming the base is at 0 deg");
   }
-  stepper.begin(start_deg);
-  target_deg = start_deg;
+  stepper.setCurrentDeg(start_deg);
+  // The knob only reaches -90..90: arm at the nearest reachable angle.
+  target_deg = dast::clampf(start_deg, cfg::JOINT_MIN_DEG, cfg::JOINT_MAX_DEG);
   knob_deg = readKnobDeg();
 
   HOST_SERIAL.print("# turn the knob to ");
-  HOST_SERIAL.print(start_deg, 1);
+  HOST_SERIAL.print(target_deg, 1);
   HOST_SERIAL.println(" deg to start");
 }
 

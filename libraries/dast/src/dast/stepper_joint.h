@@ -10,8 +10,13 @@ class StepperJoint {
  public:
   StepperJoint();
 
-  // Enables the driver and declares the current joint angle (from the encoder, or 0).
-  void begin(float current_deg);
+  // Configures and enables the driver; the step counter starts at 0 deg. Enabling makes the rotor
+  // snap by a few degrees, so wait cfg::STEPPER_SETTLE_MS, then measure the angle and call
+  // setCurrentDeg().
+  void begin();
+
+  // Declares where the joint is now (from the encoder, or 0), without moving it.
+  void setCurrentDeg(float deg);
 
   void setTarget(float deg);
   void setSpeed(float deg_per_s);

@@ -36,6 +36,13 @@ def line(points, color, width=2.5, dash=None):
         f'stroke-linejoin="round" stroke-linecap="round"{d}/>')
 
 
+def cable(points, color):
+    """A wire drawn in its real insulation colour (e.g. motor leads): thick, with a white core
+    line, so it is not mistaken for the colour-coded signal/power wires."""
+    line(points, color, width=6)
+    line(points, "#ffffff", width=1.5)
+
+
 def dot(x, y, color):
     add(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{color}"/>')
 
@@ -56,8 +63,10 @@ def pin(x, y, label, side):
         text(x + 12, y + 4.5, label, size=13, weight="bold")
     elif side == "right":
         text(x - 12, y + 4.5, label, size=13, anchor="end", weight="bold")
-    elif side == "bottom":
+    elif side == "bottom":  # pin on the bottom edge, label above it
         text(x, y - 12, label, size=13, anchor="middle", weight="bold")
+    elif side == "top":  # pin on the top edge, label below it
+        text(x, y + 22, label, size=13, anchor="middle", weight="bold")
 
 
 def v33(x, y, direction):

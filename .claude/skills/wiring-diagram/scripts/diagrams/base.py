@@ -41,7 +41,9 @@ line([(260, 500), (480, 500)], SIG)
 
 # ------------------------------------------------------------------ UNO Q
 box(480, 120, 240, 610, "Arduino UNO Q", "MCU side", fill="#ecfeff")
-text(600, 108, "USB-C → PC (power + upload)", size=12, anchor="middle", color=MUTED)
+text(600, 108, "USB-C → PC: only for upload", size=12, anchor="middle", color=MUTED)
+# VIN from the 12 V supply (7-24 V input; diode-OR'd with USB-C VBUS on the board)
+pin(720, 165, "VIN", "right")
 for y, lbl in ((190, "D0 (RX)"), (230, "D1 (TX)"), (500, "A2"), (620, "3.3V"), (670, "GND")):
     pin(480, y, lbl, "left")
 for y, lbl in ((190, "D2"), (230, "D4"), (270, "D7"), (600, "D8"), (640, "SDA"), (680, "SCL")):
@@ -54,11 +56,11 @@ text(440, 698, "joins every ground", size=11, anchor="end", color=GND, style="it
 # ------------------------------------------------------------------ TMC2209
 TX0, TX1 = 920, 1160
 box(TX0, 140, TX1 - TX0, 370, "TMC2209", "stepper driver")
-left_tmc = ((190, "STEP"), (230, "DIR"), (270, "EN"), (320, "MS1"), (360, "MS2"),
-            (400, "PDN/UART"), (440, "VIO"), (480, "GND"))
+left_tmc = ((190, "STEP"), (230, "DIR"), (270, "EN"), (305, "MS1"), (335, "MS2"),
+            (365, "PDN"), (395, "UART"), (425, "CLK"), (455, "VIO"), (485, "GND"))
 for y, lbl in left_tmc:
     pin(TX0, y, lbl, "left")
-for y, lbl in ((190, "VM"), (230, "GND"), (300, "1A"), (340, "1B"), (400, "2A"), (440, "2B")):
+for y, lbl in ((190, "VM"), (230, "GND"), (312, "1A"), (345, "1B"), (400, "2A"), (440, "2B")):
     pin(TX1, y, lbl, "right")
 line([(720, 190), (TX0, 190)], SIG)
 line([(720, 230), (TX0, 230)], SIG)
@@ -72,12 +74,14 @@ add(f'<rect x="773" y="352" width="34" height="20" rx="4" fill="{P33}"/>')
 text(790, 366.5, "3V3", size=12, anchor="middle", color="#fff", weight="bold")
 text(778, 306, "10 kΩ", size=12, anchor="end", color=TEXT, weight="bold")
 text(778, 321, "pull-up", size=11, anchor="end", color=MUTED)
-v33(TX0, 320, -1)
-v33(TX0, 360, -1)
-gnd(TX0, 400, -1)
-v33(TX0, 440, -1)
-gnd(TX0, 480, -1)
-text(1040, 500, "MS1 + MS2 high = 1/16 step", size=11, anchor="middle", color=MUTED,
+v33(TX0, 305, -1)
+v33(TX0, 335, -1)
+gnd(TX0, 365, -1)
+gnd(TX0, 395, -1)
+gnd(TX0, 425, -1)  # CLK to GND = internal clock
+v33(TX0, 455, -1)
+gnd(TX0, 485, -1)
+text(1150, 500, "MS1 + MS2 high = 1/16 step", size=11, anchor="end", color=MUTED,
      style="italic")
 
 # ------------------------------------------------------------------ 12 V supply
@@ -87,6 +91,10 @@ add(f'<rect x="1322" y="75" width="16" height="10" fill="#fff" stroke="{BOX_STRO
 text(1230, 70, "+", size=16, anchor="middle", color=P12, weight="bold")
 text(1330, 70, "−", size=16, anchor="middle", color=GND, weight="bold")
 line([(TX1, 190), (1230, 190), (1230, 85)], P12, width=3.5)
+line([(720, 165), (880, 165), (880, 95), (1230, 95)], P12, width=3.5)
+dot(1230, 95, P12)
+text(1050, 88, "12 V also powers the UNO Q (VIN 7–24 V)", size=11, anchor="middle", color=P12,
+     style="italic")
 line([(TX1, 230), (1330, 230), (1330, 85)], GND, width=3.5)
 # 100 uF capacitor across VM and GND
 dot(1195, 190, P12)
@@ -102,14 +110,14 @@ for i, t in enumerate(("100 µF ≥ 25 V", "close to driver", "(− to GND)")):
 # ------------------------------------------------------------------ NEMA17
 MX = 1280
 box(MX, 250, 170, 230, "NEMA17", "joint_1 motor", fill="#f0fdf4")
-for y, lbl in ((300, "A"), (340, "A"), (400, "B"), (440, "B")):
+# motor leads in their real insulation colours
+motor_wires = ((312, "green", "#16a34a"), (345, "black", "#111827"),
+               (400, "blue", "#2563eb"), (440, "red", "#dc2626"))
+for y, lbl, c in motor_wires:
     pin(MX, y, lbl, "left")
-line([(TX1, 300), (MX, 300)], COIL_A, width=3)
-line([(TX1, 340), (MX, 340)], COIL_A, width=3)
-line([(TX1, 400), (MX, 400)], COIL_B, width=3)
-line([(TX1, 440), (MX, 440)], COIL_B, width=3)
-text(1380, 325, "coil A", size=13, anchor="middle", color=COIL_A, weight="bold")
-text(1380, 425, "coil B", size=13, anchor="middle", color=COIL_B, weight="bold")
+    cable([(TX1, y), (MX, y)], c)
+text(1405, 333, "coil A", size=13, anchor="middle", color=MUTED, weight="bold")
+text(1405, 425, "coil B", size=13, anchor="middle", color=MUTED, weight="bold")
 text(1365, 462, "(a coil pair reads a few Ω)", size=10, anchor="middle", color=MUTED)
 text(1220, 372, "never plug or unplug", size=10, anchor="middle", color=P12)
 text(1220, 384, "with 12 V on", size=10, anchor="middle", color=P12)
@@ -155,11 +163,14 @@ add(f'<rect x="40" y="{LY}" width="1420" height="120" rx="10" fill="#f8fafc" '
     f'stroke="#cbd5e1" stroke-width="1.5"/>')
 text(60, LY + 26, "Legend", size=15, weight="bold")
 items = ((SIG, "signal"), (I2C, "I2C"), (P12, "12 V"), (GND, "ground"),
-         (COIL_A, "motor coil A"), (COIL_B, "motor coil B"))
+         ("#64748b", "motor lead (real colour)"))
 for i, (c, lbl) in enumerate(items):
     x = 60 + (i % 3) * 140
     y = LY + 52 + (i // 3) * 26
-    line([(x, y), (x + 34, y)], c, width=4)
+    if lbl.startswith("motor"):
+        cable([(x, y), (x + 34, y)], c)
+    else:
+        line([(x, y), (x + 34, y)], c, width=4)
     text(x + 42, y + 4.5, lbl, size=12)
 # symbols
 add(f'<rect x="500" y="{LY + 42}" width="34" height="20" rx="4" fill="{P33}"/>')
@@ -174,7 +185,7 @@ text(544, gy + 4.5, "= connect to UNO Q GND (all grounds joined, incl. 12 V −)
 
 text(900, LY + 26, "Before power-up", size=15, weight="bold")
 notes = ("1. Set TMC2209 VREF with the motor unplugged (see WIRING.md).",
-         "2. Power order: UNO Q USB-C, upload, open picocom, then 12 V.",
+         "2. Upload over USB-C with 12 V off, open picocom, then switch 12 V on.",
          "3. Turn the knob to the middle (0°): the base then follows it.")
 for i, n in enumerate(notes):
     text(900, LY + 52 + i * 22, n, size=12)

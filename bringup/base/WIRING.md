@@ -4,92 +4,32 @@ All the wiring for the joint_1 test: NEMA17 + TMC2209, its AS5600 encoder, and a
 
 ![Wiring diagram](wiring.svg)
 
-## Parts
+The diagram is generated: to change it, update the layout in `.claude/skills/wiring-diagram/scripts/diagrams/base.py` (or ask Claude to use the `wiring-diagram` skill).
 
-- UNO Q
-- DAPLink probe (serial link to the PC)
-- TMC2209 module (StepStick type)
-- NEMA17 stepper motor
-- 12 V supply, plus a 100 µF electrolytic capacitor (rated 25 V or more)
-- 10 kΩ resistor
-- TCA9548A board
-- AS5600 board, with a diametric magnet on the end of the motor shaft
-- 10 kΩ linear potentiometer
+## Not shown in the diagram
 
-## 1. DAPLink → UNO Q (serial to the PC)
+- **TMC2209:** a StepStick-type module.
+- **AS5600 magnet:** use a **diametric** magnet (magnetised across its diameter, not along its axis).
+- **AS5600 at 3.3 V:** some AS5600 boards need a solder jumper or pad bridged for 3.3 V. Check your board's listing.
+- **3.3 V budget:** the UNO Q's 3.3 V pin powers the TMC2209 logic, the TCA9548A, the AS5600 and the potentiometer. All of them draw very little current, so that's fine.
+- **UNO Q power:** the board runs from the 12 V supply through VIN (7–24 V). USB-C is only for uploading. They are diode-OR'd on the board (datasheet §4.3), so USB-C can stay plugged in while 12 V is on.
+- **12 V supply size:** it now feeds the UNO Q as well as the motor. The UNO Q's 5 V rail can draw up to 3 A (about 15 W, or 1.3 A at 12 V) at peaks, so use a 12 V supply of at least 3 A.
 
-| DAPLink | UNO Q |
-|---|---|
-| TX | D0 |
-| RX | D1 |
-| GND | GND |
-| 3.3 V / 5 V | leave unconnected |
+## Before the first power-up
 
-## 2. TMC2209 module
-
-| TMC2209 pin | Connect to |
-|---|---|
-| STEP | UNO Q D2 |
-| DIR | UNO Q D4 |
-| EN | UNO Q D7, **plus a 10 kΩ resistor from EN to 3.3 V** (keeps the motor off until the sketch starts) |
-| MS1 | UNO Q 3.3 V |
-| MS2 | UNO Q 3.3 V (MS1 + MS2 high = 1/16 microstepping) |
-| PDN/UART | GND |
-| VIO | UNO Q 3.3 V |
-| GND (logic side) | UNO Q GND |
-| VM | 12 V + |
-| GND (power side) | 12 V − |
-| 1A / 1B | motor coil A (two wires) |
-| 2A / 2B | motor coil B (two wires) |
-
-Put the 100 µF capacitor across VM and GND, as close to the module as you can. Watch the polarity: − goes to GND.
-
-To find which two motor wires form a coil, measure resistance between them: a coil pair reads a few ohms, while wires from different coils read as an open circuit.
-
-## 3. TCA9548A
-
-| TCA9548A pin | Connect to |
-|---|---|
-| VIN / VCC | UNO Q 3.3 V |
-| GND | UNO Q GND |
-| SDA | UNO Q SDA |
-| SCL | UNO Q SCL |
-| RST | UNO Q D8 |
-| A0, A1, A2 | GND, or leave open (most boards pull them low, which gives address 0x70) |
-| SD0 / SC0 | the AS5600 (next table) |
-
-## 4. AS5600 (joint_1, mux channel 0)
-
-| AS5600 pin | Connect to |
-|---|---|
-| VCC | UNO Q 3.3 V |
-| GND | UNO Q GND |
-| SDA | TCA9548A SD0 |
-| SCL | TCA9548A SC0 |
-| DIR | GND (don't leave it floating) |
-| OUT, GPO | leave unconnected |
-
-- **Pull-up resistors:** if neither board has pull-ups on SD0/SC0, add 4.7 kΩ from SD0 to 3.3 V and from SC0 to 3.3 V. Check your boards' schematics or look for the resistors.
-- **3.3 V operation:** some AS5600 boards need a solder jumper or pad bridged for 3.3 V. Check your board's listing.
-- **Magnet:** a diametric magnet, centred on the motor shaft, 0.5–3 mm above the chip.
-
-## 5. Potentiometer
-
-| Pot leg | Connect to |
-|---|---|
-| One outer leg | UNO Q 3.3 V |
-| Other outer leg | UNO Q GND |
-| Middle (wiper) | UNO Q A2 |
-
-## 6. Before the first power-up
-
-1. **Set the motor current.** With 12 V on and the motor not yet connected, turn the TMC2209's potentiometer until VREF (measured between that potentiometer and GND) reaches the right value. On common modules (BTT/FYSETC), VREF ≈ I_rms × 1.41. Use about 70 % of the motor's rated current: a 1.5 A motor gives about 1.0 A, so VREF ≈ 1.4 V. Check your module's documentation, because the formula depends on its sense resistors. Then switch 12 V off.
-2. **Never connect or disconnect the motor while 12 V is on.** It can destroy the driver.
-3. **Power-up order:**
-   1. Plug the UNO Q into the PC with USB-C (12 V still off).
-   2. Upload the sketch (`arduino-cli compile .` then `arduino-cli upload -p <port> .` in this folder).
-   3. Open `picocom -b 115200 /dev/ttyACM0`.
-   4. Switch on 12 V.
+1. **Set the motor current.** With 12 V on and the motor not yet connected, turn the TMC2209's potentiometer until VREF (measured between that potentiometer and GND) reaches the right value. On common modules (BTT/FYSETC), VREF ≈ I_rms × 1.41. Use about 70 % of the motor's rated current: a 1.5 A motor gives about 1.0 A, so VREF ≈ 1.4 V. Check your module's documentation, because the formula depends on its sense resistors. Then switch 12 V off before you connect the motor.
+2. **Find the ports.** Plug the UNO Q (USB-C) and the DAPLink into the PC, then run:
+   ```bash
+   arduino-cli board list
+   ```
+   The row named **Arduino UNO Q** is the upload port. The other `/dev/ttyACM*` row (usually with an empty board name) is the DAPLink, used by picocom. Both are `/dev/ttyACM*`, and which one gets `ttyACM0` can change after replugging, so check every time. For names that never change, use the paths from `ls -l /dev/serial/by-id/` instead.
+3. **Power-up order** (in this folder):
+   1. Keep 12 V off. Plug in USB-C: it powers the board for the upload.
+   2. Upload the sketch:
+      ```bash
+      arduino-cli compile .
+      arduino-cli upload -p <UNO Q port> .
+      ```
+   3. Open the serial output: `picocom -b 115200 <DAPLink port>`.
+   4. Switch on 12 V. The board now runs from VIN, and you can unplug USB-C.
    5. Turn the knob to the middle (0°), and the base starts following it.
-
-The UNO Q's 3.3 V pin powers the TMC2209 logic, the TCA9548A, the AS5600 and the potentiometer. All of them draw very little current, so that's fine.
