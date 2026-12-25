@@ -15,8 +15,14 @@ script, never edited by hand.
   `v33` (orange 3V3 flag), `gnd` (ground symbol), `resistor_v`, `cable` (a wire in its real
   insulation colour, e.g. motor leads), `save(path)`, plus the colour
   constants (`SIG`, `I2C`, `P12`, `GND`, `P33`, `COIL_A`, `COIL_B`, `MUTED`, …).
-- `scripts/diagrams/<part>.py`: one layout per bring-up test, with absolute coordinates.
-  `base.py` is the reference: copy it for a new part.
+- `scripts/parts.py`: part blocks drawn in fixed slots (UNO Q in the centre, DAPLink and
+  potentiometer left, 12 V supply top right, the joint's motor module right, TCA9548A + AS5600
+  bottom, legend at the bottom): `uno_q`, `daplink`, `pot`, `supply_12v`, `Stepper`, `Servo`,
+  `encoder(joint, ch)`, `legend`. A motor module says which UNO Q pins it needs (`uno_pins()`)
+  and draws its own wires to them.
+- `scripts/diagram.py <part> [out.svg]`: draws one bring-up test from its entry in the `PARTS`
+  table (title, motor module with its pins, encoder channel, power-up notes). Default output
+  `bringup/<part>/wiring.svg`.
 - `scripts/render.sh <in.svg> <out.png>`: renders with headless Chrome to check the result.
 
 ## Steps
@@ -24,9 +30,10 @@ script, never edited by hand.
 1. **Source of truth.** Take pins from `libraries/dast/src/dast/config.h` and the part's
    `WIRING.md`. The diagram must show exactly the connections in `WIRING.md`. If they disagree
    with `config.h`, stop and tell the user.
-2. **Edit or create the layout** in `scripts/diagrams/<part>.py`. For a new part, copy
-   `base.py`, change the output default to `bringup/<part>/wiring.svg`, and redraw the boxes.
-3. **Generate:** `python3 .claude/skills/wiring-diagram/scripts/diagrams/<part>.py`
+2. **Edit or add the entry** for the part in `PARTS` in `scripts/diagram.py`. A new servo joint
+   is just a new entry (`Servo(joint, model, pin, travel, cap)`, `encoder_ch`). Add a block to
+   `parts.py` only for a new kind of component, and keep it inside the existing slots.
+3. **Generate:** `python3 .claude/skills/wiring-diagram/scripts/diagram.py <part>`
 4. **Render and look at it:**
    `.claude/skills/wiring-diagram/scripts/render.sh bringup/<part>/wiring.svg <scratchpad>/wiring.png`,
    then open the PNG with the Read tool. Fix overlapping or clipped labels and re-run until it is

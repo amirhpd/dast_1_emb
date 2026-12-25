@@ -109,6 +109,7 @@ Use these to test each part while the arm is being built. Each one uses the fina
 | Sketch | Tests |
 |---|---|
 | `bringup/base` | joint_1: NEMA17 + TMC2209 and its AS5600 (mux channel 0) |
+| `bringup/joint_2` | joint_2: DS51150 servo on D3 and its AS5600 (mux channel 1). Only this servo is driven; the TMC2209 is kept off |
 
 ```bash
 cd bringup/base
@@ -119,11 +120,13 @@ picocom -b 115200 /dev/ttyACM0
 
 After power-on the motor holds still. Turn the knob to the angle the sketch prints (0° until the encoders are calibrated), and the base then follows the knob. It prints `knob`, `target`, `stepper` (counted steps) and `enc` / `raw` (encoder) about four times per second. Printing and encoder reads pause the stepper briefly, so a little stutter is expected.
 
+`bringup/joint_2` works the same way and prints `knob`, `target`, `servo` (commanded angle), `us` (pulse width) and `enc` / `raw`. Each folder has a `WIRING.md` with its wiring diagram, power-up order and calibration steps. For joints 3–6, copy `bringup/joint_2`, rename the folder and `.ino`, and change `JOINT_NUM`.
+
 ## Calibration
 
 All values are in `libraries/dast/src/dast/config.h`.
 
-1. **Servos:** for each joint, check that `0,0,0,0,0,0` puts it at its mechanical zero. Then adjust:
+1. **Servos** (one joint at a time with its bring-up sketch, e.g. `bringup/joint_2`; steps in its `WIRING.md`): check that 0° puts the joint at its RViz zero pose. Then adjust:
    - `zero_offset_deg` if the zero is off;
    - `dir` if the joint turns the wrong way;
    - `min_us` / `max_us` from the servo's datasheet.

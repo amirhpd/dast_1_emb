@@ -4,7 +4,7 @@ All the wiring for the joint_1 test: NEMA17 + TMC2209, its AS5600 encoder, and a
 
 ![Wiring diagram](wiring.svg)
 
-The diagram is generated: to change it, update the layout in `.claude/skills/wiring-diagram/scripts/diagrams/base.py` (or ask Claude to use the `wiring-diagram` skill).
+The diagram is generated: to change it, update the `base` entry in `.claude/skills/wiring-diagram/scripts/diagram.py` (or ask Claude to use the `wiring-diagram` skill).
 
 ## Not shown in the diagram
 

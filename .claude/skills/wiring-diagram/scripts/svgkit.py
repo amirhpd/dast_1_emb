@@ -1,7 +1,7 @@
 """Drawing helpers for the bring-up wiring diagrams (plain SVG, no dependencies).
 
-A diagram script imports everything from here, calls begin(W, H), draws boxes, pins and wires
-with absolute coordinates, then calls save(path). See diagrams/base.py for a full example.
+parts.py builds the part blocks from these helpers; diagram.py calls begin(W, H), draws the parts,
+then calls save(path).
 """
 SIG = "#2563eb"     # signal wires
 I2C = "#0891b2"     # I2C wires
