@@ -1,19 +1,21 @@
 #include "servo_joints.h"
 
-void ServoJoints::begin(const float start_deg[cfg::NUM_SERVOS], uint8_t mask) {
+bool ServoJoints::begin(const float start_deg[cfg::NUM_SERVOS], uint8_t mask) {
   mask_ = mask;
+  int pins[cfg::NUM_SERVOS];
+  uint16_t start_us[cfg::NUM_SERVOS];
+  int n = 0;
   for (int i = 0; i < cfg::NUM_SERVOS; i++) {
-    const dast::ServoCal& cal = cfg::SERVO_CAL[i];
     current_[i] = start_deg[i];
     target_[i] = start_deg[i];
     if (!used(i)) continue;
-    // On Zephyr the Servo library makes the pulses in software (4 us timer interrupt) and does not
-    // clamp writeMicroseconds(); degToServoUs() clamps to [min_us, max_us] instead.
-    // No pulse is output until the first write below, so nothing moves at attach.
-    servos_[i].attach(cal.pin, cal.min_us, cal.max_us);
-    write(i);
+    // degToServoUs() clamps to the servo's [min_us, max_us].
+    pins[n] = cfg::SERVO_CAL[i].pin;
+    start_us[n] = dast::degToServoUs(start_deg[i], cfg::SERVO_CAL[i]);
+    n++;
   }
   last_tick_ms_ = millis();
+  return pwm_.begin(pins, start_us, n);
 }
 
 void ServoJoints::setTargets(const float target_deg[cfg::NUM_SERVOS]) {
@@ -42,5 +44,5 @@ bool ServoJoints::atTarget() const {
 }
 
 void ServoJoints::write(int i) {
-  servos_[i].writeMicroseconds(dast::degToServoUs(current_[i], cfg::SERVO_CAL[i]));
+  pwm_.write(cfg::SERVO_CAL[i].pin, dast::degToServoUs(current_[i], cfg::SERVO_CAL[i]));
 }

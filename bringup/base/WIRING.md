@@ -1,6 +1,6 @@
 # Wiring for `bringup/base`
 
-All the wiring for the joint_1 test: NEMA17 + TMC2209, its AS5600 encoder, and a potentiometer for the target angle. It matches the final board, plus the potentiometer on A2. Do the wiring with the 12 V supply switched off.
+All the wiring for the joint_1 test: NEMA17 + TMC2209, its AS5600 encoder, and a potentiometer for the target angle. It matches the final board, plus the potentiometer on A2, including the LF33 3.3 V rail and the pin protection (see README.md, "Pin protection", for why each part is there). Do the wiring with the 12 V supply switched off.
 
 ![Wiring diagram](wiring.svg)
 
@@ -11,7 +11,11 @@ The diagram is generated: to change it, update the `base` entry in `.claude/skil
 - **TMC2209:** a StepStick-type module.
 - **AS5600 magnet:** use a **diametric** magnet (magnetised across its diameter, not along its axis).
 - **AS5600 at 3.3 V:** some AS5600 boards need a solder jumper or pad bridged for 3.3 V. Check your board's listing.
-- **3.3 V budget:** the UNO Q's 3.3 V pin powers the TMC2209 logic, the TCA9548A, the AS5600 and the potentiometer. All of them draw very little current, so that's fine.
+- **LF33CV:** TO-220, pins seen from the front with the legs down: 1 = IN, 2 = GND, 3 = OUT. Put a 100 nF capacitor from IN to GND and a 4.7–10 µF electrolytic from OUT to GND, both close to the regulator. Use an electrolytic, not a ceramic: the LF33 needs some ESR on its output to stay stable. Its input may take at most 16 V, which the 12 V supply respects. It powers the TMC2209 logic, the TCA9548A and the AS5600: tens of mA, so it stays cool without a heatsink.
+- **Knob on the UNO Q:** the potentiometer stays on the UNO Q's own 3.3V pin (the `3V3` flags), so its full travel still reads −90…+90°.
+- **Zeners:** BZX55C4V7 or 1N5230B (4.7 V, 0.5 W). The striped end (cathode) goes to the signal wire, the other end to GND. Place them close to the UNO Q, on the pin side of the 1 kΩ resistors.
+- **Resistors:** ¼ W is enough everywhere.
+- **With 12 V off** (e.g. while uploading over USB-C), the LF33 rail is off too: the encoder doesn't answer and the sketch prints a warning. That's expected; the series resistors keep the UNO Q from back-powering the modules.
 - **UNO Q power:** the board runs from the 12 V supply through VIN (7–24 V). USB-C is only for uploading. They are diode-OR'd on the board (datasheet §4.3), so USB-C can stay plugged in while 12 V is on.
 - **12 V supply size:** it now feeds the UNO Q as well as the motor. The UNO Q's 5 V rail can draw up to 3 A (about 15 W, or 1.3 A at 12 V) at peaks, so use a 12 V supply of at least 3 A.
 

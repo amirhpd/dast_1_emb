@@ -47,7 +47,7 @@ def draw(name, out):
     p.uno_q(m.uno_pins() + p.encoder_uno_pins(**ENC_PINS))
     m.draw()
     p.encoder(m.joint, e["encoder_ch"])
-    p.legend(m.legend_cable, e["notes"])
+    p.legend(m.legend_cable, e["notes"], with_5v=isinstance(m, p.Servo))
     p.save(out)
 
 

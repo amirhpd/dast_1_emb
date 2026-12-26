@@ -2,18 +2,19 @@
 #pragma once
 
 #include <Arduino.h>
-#include <Servo.h>
 
 #include "config.h"
+#include "servo_pwm.h"
 
 class ServoJoints {
  public:
   static constexpr uint8_t ALL_SERVOS = (1u << cfg::NUM_SERVOS) - 1;
 
-  // Attaches the servos selected by mask (bit i = SERVO_CAL[i], i.e. joint_(i+2)) and holds each
-  // at start_deg[i] (joint degrees). Servos not in mask are never driven: bring-up tests use this
-  // so servos wired later stay untouched.
-  void begin(const float start_deg[cfg::NUM_SERVOS], uint8_t mask = ALL_SERVOS);
+  // Starts the pulses of the servos selected by mask (bit i = SERVO_CAL[i], i.e. joint_(i+2)),
+  // each held at start_deg[i] (joint degrees) from its first pulse. Servos not in mask are never
+  // driven: bring-up tests use this so servos wired later stay untouched. Returns false if the
+  // hardware PWM could not be set up (see ServoPwm); the servos then get no pulses.
+  bool begin(const float start_deg[cfg::NUM_SERVOS], uint8_t mask = ALL_SERVOS);
 
   void setTargets(const float target_deg[cfg::NUM_SERVOS]);
   void setSpeed(float deg_per_s) { speed_ = deg_per_s; }
@@ -27,7 +28,7 @@ class ServoJoints {
   uint16_t currentUs(int i) const { return dast::degToServoUs(current_[i], cfg::SERVO_CAL[i]); }
 
  private:
-  Servo servos_[cfg::NUM_SERVOS];
+  ServoPwm pwm_;
   float current_[cfg::NUM_SERVOS] = {};
   float target_[cfg::NUM_SERVOS] = {};
   float speed_ = cfg::SERVO_MAX_DEG_PER_S;

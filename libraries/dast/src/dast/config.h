@@ -39,13 +39,12 @@ constexpr float STEPPER_BOOT_DEG_PER_S = 20.0f;
 constexpr uint32_t STEPPER_SETTLE_MS = 200;
 
 // ---------------------------------------------------------------- joint_2..6: RC servos
-// The Servo library makes pulses in software (4 us resolution, about 0.5 deg on a 270 deg servo),
-// so any digital pin works; the ~ pins are kept free of other uses. Pulse range 500..2500 us is
-// the usual default: check each servo's
-// datasheet and narrow it if a servo hums or hits its end stop.
+// Pulses come from hardware timers (servo_pwm.*: 50 Hz, 0.4 us steps, no jitter), so each servo
+// must be on a pin with a timer channel: D3, D5, D6, D9 or D10. Pulse range 500..2500 us is the
+// usual default: check each servo's datasheet and narrow it if a servo hums or hits its end stop.
 // {pin, min_us, max_us, range_deg, dir, zero_offset_deg}   -- all need calibration on the arm
 static constexpr dast::ServoCal SERVO_CAL[NUM_SERVOS] = {
-    {3, 500, 2500, 270.0f, 1, 0.0f},   // joint_2  DS51150 (12 V)
+    {3, 500, 2500, 270.0f, -1, 8.0f},   // joint_2  DS51150 (12 V)
     {5, 500, 2500, 270.0f, 1, 0.0f},   // joint_3  DS51150 (12 V)
     {6, 500, 2500, 270.0f, 1, 0.0f},   // joint_4  DS3240
     {9, 500, 2500, 180.0f, 1, 0.0f},   // joint_5  MG996R
@@ -65,10 +64,10 @@ constexpr uint32_t I2C_CLOCK_HZ = 100000;
 // Per joint: set to true only after measuring ENC_ZERO_RAW and ENC_DIR for that joint (see
 // README, "Calibration"). A joint that is not calibrated does not use its encoder at boot: the
 // firmware assumes it is at 0 deg, so place it in the home pose before power-on.
-static constexpr bool ENC_CALIBRATED[NUM_JOINTS] = {true, false, false, false, false, false};
+static constexpr bool ENC_CALIBRATED[NUM_JOINTS] = {true, true, false, false, false, false};
 // Raw AS5600 reading (0..4095) with the joint at 0 deg (the RViz zero pose), and the sign that
 // makes the encoder angle grow in the same direction as the joint angle.
-static constexpr uint16_t ENC_ZERO_RAW[NUM_JOINTS] = {15, 0, 0, 0, 0, 0};
-static constexpr int8_t ENC_DIR[NUM_JOINTS] = {-1, 1, 1, 1, 1, 1};  // joint_1 measured: -1
+static constexpr uint16_t ENC_ZERO_RAW[NUM_JOINTS] = {15, 1943, 0, 0, 0, 0};
+static constexpr int8_t ENC_DIR[NUM_JOINTS] = {-1, -1, 1, 1, 1, 1};  // joint_1 measured: -1
 
 }  // namespace cfg

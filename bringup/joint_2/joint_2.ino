@@ -1,7 +1,7 @@
 // Bring-up test: one servo joint (joint_2, shoulder: DS51150, 270 deg, 12 V) and its AS5600.
 //
 // Uses the same pins and code as the main firmware (libraries/dast): ServoJoints drives only this
-// joint's servo, Encoders reads its encoder. The target angle comes from the potentiometer on A2
+// joint's servo (hardware timer PWM, see servo_pwm.h), Encoders reads its encoder. The target angle comes from the potentiometer on A2
 // (dast/bringup_knob.h): full knob travel = -90 .. +90 deg. The TMC2209 is kept disabled (EN
 // high), so the base is unpowered during this test even if its circuit is still connected.
 // For another servo joint, copy this folder (bringup/joint_<n>/joint_<n>.ino) and change JOINT_NUM.
@@ -108,7 +108,9 @@ void setup() {
   start_deg = dast::clampf(start_deg, cfg::JOINT_MIN_DEG, cfg::JOINT_MAX_DEG);
   float start[cfg::NUM_SERVOS] = {};
   start[SERVO_IDX] = start_deg;
-  servos.begin(start, 1u << SERVO_IDX);  // only this joint's servo is driven
+  if (!servos.begin(start, 1u << SERVO_IDX)) {  // only this joint's servo is driven
+    HOST_SERIAL.println("# error: servo PWM setup failed: the servo gets no pulses");
+  }
   knob.begin(start_deg, "the joint");
 
   HOST_SERIAL.print("# turn the knob to ");

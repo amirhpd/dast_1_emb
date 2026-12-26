@@ -1,6 +1,6 @@
 # Wiring for `bringup/joint_2`
 
-All the wiring for the joint_2 (shoulder) test: the DS51150 servo, its AS5600 encoder on mux channel 1, and the potentiometer for the target angle. It matches the final board. If the base circuit (`bringup/base`) is already built, keep it: this test only adds the servo and a second AS5600 on SD1/SC1. The sketch keeps the TMC2209 switched off, so the base is unpowered and turns freely during this test. Do the wiring with the 12 V supply switched off.
+All the wiring for the joint_2 (shoulder) test: the DS51150 servo behind a PC817C optocoupler, its AS5600 encoder on mux channel 1, and the potentiometer for the target angle. It matches the final board, including the LF33 3.3 V rail and the pin protection (see README.md, "Pin protection", for why each part is there). If the base circuit (`bringup/base`) is already built, keep it: this test only adds the servo and a second AS5600 on SD1/SC1. The sketch keeps the TMC2209 switched off, so the base is unpowered and turns freely during this test. Do the wiring with the 12 V supply switched off.
 
 ![Wiring diagram](wiring.svg)
 
@@ -9,7 +9,9 @@ The diagram is generated: to change it, update the `joint_2` entry in `.claude/s
 ## Not shown in the diagram
 
 - **Servo leads:** servo cables are usually brown or black = GND, red = V+, orange, yellow or white = signal. Check your DS51150's label or listing before connecting.
-- **Servo signal at 3.3 V:** most servos accept the UNO Q's 3.3 V signal. If the servo jitters or ignores the signal, add a 3.3 V → 5 V level shifter on D3.
+- **PC817C optocoupler:** the dot or notch marks pin 1. Pins: 1 = anode (A), 2 = cathode (K), 3 = emitter (E), 4 = collector (C). The MCU only lights its LED (about 5 mA through 390 Ω), so a fault on the servo wire can't reach D3. The output (emitter) is powered from the UNO Q's 5V pin and gives the servo a signal of about 4.5 V. Wired this way the signal is not inverted, and the servo sees no pulses while the UNO Q is off or resetting.
+- **Optocoupler timing:** the PC817 switches in a few µs, which shifts the servo's pulse width slightly. The servo zero calibration below absorbs it.
+- **LF33CV, zeners, resistors:** as in `bringup/base/WIRING.md`. If the base circuit is already built, the LF33 rail and the encoder resistors are already there.
 - **12 V supply size:** the DS51150 can draw about 8 A at stall at 12 V (retailer spec, not an official datasheet). With the stepper and the UNO Q on the same supply, use a 12 V supply of **at least 10 A**, and thick wires (about 1 mm², 18 AWG) from the supply to the servo.
 - **1000 µF capacitor:** electrolytic, rated 25 V or more, across the servo's V+ and GND close to the servo. Its − side (the striped side) goes to GND. It covers the current peaks when the servo starts.
 - **AS5600 magnet:** a **diametric** magnet on the joint's axis of rotation (not on the servo motor), centred over the chip.

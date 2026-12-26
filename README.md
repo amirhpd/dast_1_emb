@@ -24,12 +24,12 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 | D1 (Serial1 TX) | USB-UART RX |
 | D2 | TMC2209 STEP |
 | D4 | TMC2209 DIR |
-| D7 | TMC2209 EN (active LOW). Add a 10 kΩ pull-up to 3.3 V so the motor stays off until the firmware starts. |
-| ~D3 | joint_2 servo signal (DS51150) |
-| ~D5 | joint_3 servo signal (DS51150) |
-| ~D6 | joint_4 servo signal (DS3240) |
-| ~D9 | joint_5 servo signal (MG996R) |
-| ~D10 | joint_6 servo signal (MG996R) |
+| D7 | TMC2209 EN (active LOW). Add a 10 kΩ pull-up to the LF33 rail so the motor stays off until the firmware starts. |
+| ~D3 | joint_2 servo signal (DS51150), through an optocoupler |
+| ~D5 | joint_3 servo signal (DS51150), through an optocoupler |
+| ~D6 | joint_4 servo signal (DS3240), through an optocoupler |
+| ~D9 | joint_5 servo signal (MG996R), through an optocoupler |
+| ~D10 | joint_6 servo signal (MG996R), through an optocoupler |
 | ~D11 | spare (reserved for a gripper) |
 | SDA / SCL (D20 / D21) | TCA9548A SDA / SCL (100 kHz; add 4.7 kΩ pull-ups if the breakout has none) |
 | D8 | TCA9548A RESET (optional; set `TCA_RESET_PIN = -1` if not wired) |
@@ -40,7 +40,7 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 **TMC2209 (standalone mode, no UART):**
 - MS1 = MS2 = 3.3 V → 1/16 microstepping.
 - PDN_UART → GND.
-- VIO → UNO Q 3.3 V.
+- VIO → LF33 rail.
 - VM → 12 V, with a ≥ 100 µF capacitor close to the driver.
 - Set the motor current with the VREF potentiometer before connecting the motor.
 
@@ -48,8 +48,19 @@ All MCU pins use 3.3 V logic. They are 5 V tolerant, except A0/A1.
 - 12 V rail: both DS51150 and the TMC2209's VM.
 - 6 V rail: the DS3240 and both MG996R.
 - UNO Q: VIN (7–24 V) from the 12 V rail. USB-C is only for uploading; it is diode-OR'd with VIN on the board, so both may be connected at once.
-- AS5600s and TCA9548A: 3.3 V from the UNO Q.
+- LF33 rail: an LF33CV regulator fed from the 12 V rail (100 nF on its input, a 4.7–10 µF electrolytic on its output) powers the AS5600s, the TCA9548A and the TMC2209 logic (VIO, MS1, MS2, EN pull-up). This keeps a wiring fault on those modules away from the UNO Q's own 3.3 V supply. The potentiometer stays on the UNO Q's 3.3V pin, because that is also the reference for its analog reading.
 - **Connect all grounds together.** Never power servos from the UNO Q.
+
+**Pin protection:** an earlier UNO Q died when 12 V reached D3: the pin connects straight to the MCU, with no protection on the board. Every MCU pin that leaves the board is now protected:
+
+| Lines | Protection | Against |
+|---|---|---|
+| Servo signals (D3, D5, D6, D9, D10) | PC817C optocoupler: MCU pin → 390 Ω → LED (pin 1), LED cathode (pin 2) → GND; collector (pin 4) → UNO Q 5V; emitter (pin 3) is the output, with 1 kΩ to GND and 470 Ω in series to the servo. Non-inverting. | 12 V on the servo wire: the MCU only drives the LED and never touches the servo side. The 470 Ω / 1 kΩ pair keeps the transistor within its 6 V emitter–collector rating. |
+| STEP, DIR, EN (D2, D4, D7) | 4.7 V zener (BZX55C4V7 or 1N5230B) from the pin to GND, then 1 kΩ in series | 12 V from the TMC2209 module, e.g. a module plugged in backwards. A resistor alone does not protect a 5 V-tolerant pin (it has no clamp diode), so the zener holds the pin below 5 V. |
+| D8, SDA, SCL | 1 kΩ on D8, 100 Ω on SDA and SCL | Back-powering the modules while 12 V (and so the LF33 rail) is off. Larger resistors would break I2C. These lines rely on the LF33 rail staying separate from 12 V. |
+| A2 (knob) | 1 kΩ in series | Small faults on the knob wiring. |
+
+Keep 12 V wiring physically apart from the LF33 rail and the signal wires, and use connectors that can't be plugged in the wrong way where possible.
 
 **USB-UART:** the PC talks to the MCU through D0/D1. Any 3.3 V USB-UART adapter works, for example the virtual serial port of a CMSIS-DAP/DAPLink probe. Wire adapter TX → D0, adapter RX → D1, and GND → GND. Leave the adapter's power pin unconnected.
 

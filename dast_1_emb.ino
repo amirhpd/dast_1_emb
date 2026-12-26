@@ -88,7 +88,7 @@ static void goHome(const float start_deg[cfg::NUM_JOINTS]) {
   const float servo_home[cfg::NUM_SERVOS] = {};
   for (int i = 0; i < cfg::NUM_SERVOS; i++) servo_start[i] = start_deg[i + 1];
 
-  servos.begin(servo_start);
+  if (!servos.begin(servo_start)) HOST_SERIAL.println("# error: servo PWM setup failed");
 
   stepper.setSpeed(cfg::STEPPER_BOOT_DEG_PER_S);
   servos.setSpeed(cfg::SERVO_BOOT_DEG_PER_S);

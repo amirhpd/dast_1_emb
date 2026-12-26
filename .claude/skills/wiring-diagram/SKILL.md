@@ -14,7 +14,8 @@ script, never edited by hand.
 - `scripts/svgkit.py`: drawing helpers. `begin(w, h)`, `box`, `pin`, `line`, `dot`, `text`,
   `v33` (orange 3V3 flag), `gnd` (ground symbol), `resistor_v`, `cable` (a wire in its real
   insulation colour, e.g. motor leads), `save(path)`, plus the colour
-  constants (`SIG`, `I2C`, `P12`, `GND`, `P33`, `COIL_A`, `COIL_B`, `MUTED`, …).
+  constants (`SIG`, `I2C`, `P12`, `GND`, `P33`, `PLF`, `P5`, `MUTED`, …). Also `resistor_h`,
+  `zener_to_gnd`, `gnd_down`, `flag`, `flag_box`, `lf33` for the LF33 rail and pin protection.
 - `scripts/parts.py`: part blocks drawn in fixed slots (UNO Q in the centre, DAPLink and
   potentiometer left, 12 V supply top right, the joint's motor module right, TCA9548A + AS5600
   bottom, legend at the bottom): `uno_q`, `daplink`, `pot`, `supply_12v`, `Stepper`, `Servo`,
@@ -49,9 +50,14 @@ script, never edited by hand.
   title says so.
 - **Wires:** straight, horizontal where possible. Use the UNO Q box as the hub, with signal
   wires running between aligned pins.
-- **Power:** draw 12 V (and other high-voltage rails) as real wires to the supply box. For
-  3.3 V and ground, use the `v33` / `gnd` stubs instead of long wires; the legend explains them.
-- **Colours:** blue = signal, teal = I2C, red = 12 V, black = ground, orange = 3.3 V.
+- **Power:** draw 12 V (and other high-voltage rails) and the 5 V wire as real wires. For the
+  3.3 V rails and ground, use flags instead of long wires; the legend explains them: `v33`
+  (orange `3V3` = UNO Q 3.3V pin, the knob only), `lf33` / `flag_box` (brown `LF33` = LF33CV
+  output, every 3.3 V module), `gnd` / `gnd_down`.
+- **Protection parts** sit on the wire between the UNO Q and the module: `resistor_h` with its
+  value as label, `zener_to_gnd` at the UNO Q side. Keep them as in README.md, "Pin protection".
+- **Colours:** blue = signal, teal = I2C, red = 12 V, black = ground, orange = UNO Q 3.3 V,
+  brown = LF33 rail, purple = 5 V.
   Wires with a known insulation colour (motor leads) use `cable()` in that colour, labelled with
   the colour name; the white core line keeps them apart from the colour-coded wires.
 - **Notes:** small grey italic text for things like "leave unconnected", pull-ups and the magnet
